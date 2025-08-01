@@ -9,6 +9,7 @@ int main(int argc, char *argv[])
     MainWindow window;
     DDNSConfig config;
     QObject::connect(&window, &MainWindow::login, &config, &DDNSConfig::login);
+    QObject::connect(&config, &DDNSConfig::loginFail, &window, &MainWindow::returnToLogin);
     window.show();
     return a.exec();
 }

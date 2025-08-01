@@ -23,6 +23,9 @@ private:
 signals:
     void login(QString username, QString password);
 
+public slots:
+    void showMainPanel();
+    void returnToLogin(QString errorText);
 private slots:
     void beginLogin();
 };

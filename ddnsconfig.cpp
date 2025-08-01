@@ -27,15 +27,32 @@ void DDNSConfig::handleResponse(QNetworkReply *reply) {
     //Review the response; get IPv4 address from the JSON response if successful.
     if (reply->error() != QNetworkReply::NoError) {
         std::fprintf(stderr, "ERROR\n");
+        reply->deleteLater();
+        return;
     }
-    else {
-        QJsonDocument response = QJsonDocument::fromJson(reply->readAll());
-    }
-    reply->deleteLater();
-}
 
-void DDNSConfig::loginRequestError() {
-    emit loginFail();
+    QJsonDocument responseDoc = QJsonDocument::fromJson(reply->readAll());
+    if (responseDoc.isNull() || !responseDoc.isObject()) {
+        emit updateError();
+        reply->deleteLater();
+        return;
+    }
+    QJsonObject response = responseDoc.object();
+
+    //At this time, we do not discriminate on the errors (other than auth)
+
+    QString currentIP = response["remote_ip"].toString();
+
+    if (!currentIP.isNull()) IPv4_addr = currentIP;
+
+    fprintf(stderr, "GOT IP! IT IS: %s\n", IPv4_addr.toStdString().c_str()); //REMOVE LATER
+
+    QString errorCode = response["errorcode"].toString();
+    if (errorCode == "400") emit updateSuccess();
+    else if (errorCode == "100") emit loginFail("Incorrect password or API token");
+    else if (errorCode == "110") emit loginFail("Incorrect username");
+    else emit updateError();
+    reply->deleteLater();
 }
 
 void DDNSConfig::update() {

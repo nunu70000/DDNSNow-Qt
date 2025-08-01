@@ -2,6 +2,7 @@
 #define DDNSCONFIG_H
 #include <QObject>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 class DDNSConfig : public QObject
@@ -15,7 +16,7 @@ public:
 private:
     QString username;
     QString password; //Or API Key. They are equivalent for our purposes.
-    QString IPv4_addr;
+    QString IPv4_addr = "Unknown";
     static QNetworkAccessManager manager;
     void finishLogin();
     void update();
@@ -25,11 +26,11 @@ public slots:
 
 private slots:
     void handleResponse(QNetworkReply *reply);
-    void loginRequestError();
 
 signals:
-    void loginSuccess();
-    void loginFail();
+    void updateSuccess();
+    void loginFail(QString reason);
+    void updateError();
 };
 
 
