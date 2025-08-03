@@ -2,6 +2,9 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QByteArray>
+#include <QSvgRenderer>
+#include <QLabel>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -19,13 +22,15 @@ public:
 
 private:
     Ui::MainWindow *ui;
+    QLabel ipAddressLabel;
+    static const char *checkSvgIcon;
 
 signals:
     void login(QString username, QString password);
 
 public slots:
     void showMainPanel();
-    void returnToLogin(QString errorText);
+    void returnToLogin(QString errorText = "");
 private slots:
     void beginLogin();
 };

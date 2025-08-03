@@ -1,8 +1,15 @@
 #include "ddnsconfig.h"
-QNetworkAccessManager DDNSConfig::manager;
+QNetworkAccessManager *DDNSConfig::manager = nullptr;
 
 DDNSConfig::DDNSConfig() {
-    QObject::connect(&manager, &QNetworkAccessManager::finished, this, &DDNSConfig::handleResponse);
+    Q_ASSERT(manager != nullptr);
+    QObject::connect(manager, &QNetworkAccessManager::finished, this, &DDNSConfig::handleResponse);
+    QObject::connect(&this->updateTimer, &QTimer::timeout, this, &DDNSConfig::update);
+    updateTimer.setInterval(1000 * 30 * 1); // 30 sec, may wanna change
+}
+
+void DDNSConfig::setNetworkAccessManager(QNetworkAccessManager *manager) {
+    DDNSConfig::manager = manager;
 }
 
 void DDNSConfig::insertToDataStream(QDataStream &stream) {
@@ -16,7 +23,7 @@ void DDNSConfig::extractFromDataStream(QDataStream &stream) {
 }
 
 void DDNSConfig::login(QString username, QString password) {
-    fprintf(stderr, "ENTERED LOGIN");
+    fprintf(stderr, "ENTERED LOGIN\n");
     //Slot function to log-in using API
     this->username = username;
     this->password = password;
@@ -47,15 +54,34 @@ void DDNSConfig::handleResponse(QNetworkReply *reply) {
 
     fprintf(stderr, "GOT IP! IT IS: %s\n", IPv4_addr.toStdString().c_str()); //REMOVE LATER
 
-    QString errorCode = response["errorcode"].toString();
-    if (errorCode == "400") emit updateSuccess();
-    else if (errorCode == "100") emit loginFail("Incorrect password or API token");
-    else if (errorCode == "110") emit loginFail("Incorrect username");
-    else emit updateError();
+    if (response["result"].toString() == "OK") {
+        fprintf(stderr, "UPDATETIMER: %d\n", updateTimer.isActive());
+        if (!updateTimer.isActive()) {
+            updateTimer.start();
+            fprintf(stderr, "PROCCED\n");
+        }
+        emit updateSuccess();
+        fprintf(stderr, "UPDATE SUCCESS!\n"); //remove later
+        reply->deleteLater();
+    }
+    else {
+        QString errorCode = response["errorcode"].toString();
+        fprintf(stderr, "ERRORCODE IS %s\n", errorCode.toStdString().c_str());
+        if (errorCode == "100") {
+            updateTimer.stop();
+            emit loginFail("Incorrect password or API token");
+        }
+        else if (errorCode == "110") {
+            updateTimer.stop();
+            emit loginFail("Incorrect username");
+        }
+        else emit updateError();
+    }
+    std::fflush(stderr);
     reply->deleteLater();
 }
 
 void DDNSConfig::update() {
     QString url = "https://f5.si/update.php?domain=" + username + "&password=" + password + "&format=json";
-    QNetworkReply *reply = manager.get(QNetworkRequest(QUrl(url)));
+    manager->get(QNetworkRequest(QUrl(url)));
 }

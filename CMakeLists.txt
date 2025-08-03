@@ -13,6 +13,7 @@ qt_add_executable(DDNSNow-Qt
     mainwindow.ui
     ddnsconfig.cpp
     ddnsconfig.h
+    SvgIcons.h
 )
 
 target_link_libraries(DDNSNow-Qt

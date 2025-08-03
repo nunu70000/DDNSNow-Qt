@@ -1,15 +1,19 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "SvgIcons.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    QLabel *ipAddressLabel = new QLabel("Current IP:");
-    ui->statusbar->addPermanentWidget(ipAddressLabel);
+    ui->statusSvgWidget->renderer()->setAspectRatioMode(Qt::KeepAspectRatio);
+
+    // ui->statusbar->addPermanentWidget(&ipAddressLabel);
+    // MAYBE DELETE IPDADDRESSLABEL
 
     connect(this->ui->loginButton, &QPushButton::clicked, this, &MainWindow::beginLogin);
+    connect(this->ui->logoutButton, &QPushButton::clicked, this, [&]() {this->returnToLogin();}); //Lambda is required to use returnToLogin's default parameter
 }
 
 MainWindow::~MainWindow()
@@ -26,7 +30,7 @@ void MainWindow::beginLogin() {
 
 void MainWindow::showMainPanel() {
     ui->stackedWidget->setCurrentIndex(1);
-    ui->statusSvgWidget->load(QString("check.svg"));
+    ui->statusSvgWidget->load(QByteArray::fromRawData(SvgIcons::checkmark, strlen(SvgIcons::checkmark)));
 }
 
 void MainWindow::returnToLogin(QString errorText) {
