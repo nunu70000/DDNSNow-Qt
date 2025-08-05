@@ -1,27 +1,35 @@
 #include "mainwindow.h"
 #include "ddnsconfig.h"
+#include "systrayicon.h"
 
 #include <QApplication>
 
 int main(int argc, char *argv[])
 {
-    QApplication a(argc, argv);
-    DDNSConfig::setNetworkAccessManager(new QNetworkAccessManager(&a));
-    MainWindow window;
+    QApplication app(argc, argv);
+    app.setWindowIcon(QIcon(":/assets/icon-512.png"));
+    DDNSConfig::setNetworkAccessManager(new QNetworkAccessManager(&app));
     DDNSConfig config;
+    MainWindow window;
     QObject::connect(&window, &MainWindow::login, &config, &DDNSConfig::login);
-    QObject::connect(&config, &DDNSConfig::loginFail, &window, &MainWindow::returnToLogin);
-    QObject::connect(&config, &DDNSConfig::updateSuccess, &window, &MainWindow::showMainPanel);
-    //TODO change showMainPanel and add functionality:
-    // IP -> host.f5.si (make updateSuccess give both the IP and host [username])
-        // QObject::connect(&config, &DDNSConfig::updateError, &window, &MainWindow::updateFail)
+    QObject::connect(&window, &MainWindow::logout, &config, [&](){config.logout();});
+    QObject::connect(&config, &DDNSConfig::loggedOut, &window, &MainWindow::returnToLogin);
+    QObject::connect(&config, &DDNSConfig::updateSuccess, &window, &MainWindow::updateGood);
+
+    if (QSystemTrayIcon::isSystemTrayAvailable()) {
+        QSystemTrayIcon trayIcon(&app);
+        trayIcon.setIcon(QIcon(":/assets/icon-512.png"));
+        trayIcon.show();
+        app.setQuitOnLastWindowClosed(false);
+    }
+
     window.show();
-    return a.exec();
+    return app.exec();
 }
 
 /*
- * Window emits login
- * DDNSConfig slot function login() will change login info and update.
- * Success->saveToFile()->emit loginSuccess
- * Failure->emit loginFailure
-*/
+ * TODO:
+ * Handle update fail screen
+ * SysTray
+ * Serialization
+ */

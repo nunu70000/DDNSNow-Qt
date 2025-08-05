@@ -12,6 +12,7 @@ class DDNSConfig : public QObject
     Q_OBJECT
 public:
     DDNSConfig();
+    QString getCurrentIP();
     void insertToDataStream(QDataStream &stream);
     void extractFromDataStream(QDataStream &stream);
     static void setNetworkAccessManager(QNetworkAccessManager *manager);
@@ -27,13 +28,15 @@ private:
 
 public slots:
     void login(QString username, QString password);
+    void logout(QString reason = "");
 
 private slots:
     void handleResponse(QNetworkReply *reply);
 
 signals:
-    void updateSuccess();
+    void updateSuccess(QString ip);
     void loginFail(QString reason);
+    void loggedOut(QString reason);
     void updateError();
 };
 

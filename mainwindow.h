@@ -5,6 +5,7 @@
 #include <QByteArray>
 #include <QSvgRenderer>
 #include <QLabel>
+#include <QCloseEvent>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -25,11 +26,15 @@ private:
     QLabel ipAddressLabel;
     static const char *checkSvgIcon;
 
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 signals:
     void login(QString username, QString password);
+    void logout();
 
 public slots:
-    void showMainPanel();
+    void updateGood(QString ip);
     void returnToLogin(QString errorText = "");
 private slots:
     void beginLogin();

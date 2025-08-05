@@ -13,7 +13,16 @@ qt_add_executable(DDNSNow-Qt
     mainwindow.ui
     ddnsconfig.cpp
     ddnsconfig.h
-    SvgIcons.h
+    systrayicon.h systrayicon.cpp
+
+)
+
+qt_add_resources(DDNSNow-Qt
+    PREFIX "/"
+    FILES
+        assets/check.svg
+        assets/x.svg
+        assets/icon-512.png
 )
 
 target_link_libraries(DDNSNow-Qt

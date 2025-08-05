@@ -5,7 +5,7 @@ DDNSConfig::DDNSConfig() {
     Q_ASSERT(manager != nullptr);
     QObject::connect(manager, &QNetworkAccessManager::finished, this, &DDNSConfig::handleResponse);
     QObject::connect(&this->updateTimer, &QTimer::timeout, this, &DDNSConfig::update);
-    updateTimer.setInterval(1000 * 30 * 1); // 30 sec, may wanna change
+    updateTimer.setInterval(1000 * 60); // Matching the official Chrome extension, which also checked every
 }
 
 void DDNSConfig::setNetworkAccessManager(QNetworkAccessManager *manager) {
@@ -60,21 +60,15 @@ void DDNSConfig::handleResponse(QNetworkReply *reply) {
             updateTimer.start();
             fprintf(stderr, "PROCCED\n");
         }
-        emit updateSuccess();
+        emit updateSuccess(currentIP);
         fprintf(stderr, "UPDATE SUCCESS!\n"); //remove later
         reply->deleteLater();
     }
     else {
         QString errorCode = response["errorcode"].toString();
         fprintf(stderr, "ERRORCODE IS %s\n", errorCode.toStdString().c_str());
-        if (errorCode == "100") {
-            updateTimer.stop();
-            emit loginFail("Incorrect password or API token");
-        }
-        else if (errorCode == "110") {
-            updateTimer.stop();
-            emit loginFail("Incorrect username");
-        }
+        if (errorCode == "100") logout("Incorrect password or API Key");
+        else if (errorCode == "110") logout("Incorrect username");
         else emit updateError();
     }
     std::fflush(stderr);
@@ -84,4 +78,13 @@ void DDNSConfig::handleResponse(QNetworkReply *reply) {
 void DDNSConfig::update() {
     QString url = "https://f5.si/update.php?domain=" + username + "&password=" + password + "&format=json";
     manager->get(QNetworkRequest(QUrl(url)));
+}
+
+void DDNSConfig::logout(QString reason) {
+    fprintf(stderr, "LOGOUT RECV\n");
+    fflush(stderr);
+    username = "";
+    password = "";
+    updateTimer.stop();
+    emit loggedOut(reason);
 }

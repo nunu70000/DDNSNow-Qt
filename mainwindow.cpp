@@ -1,6 +1,5 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
-#include "SvgIcons.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -9,11 +8,12 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
     ui->statusSvgWidget->renderer()->setAspectRatioMode(Qt::KeepAspectRatio);
 
+    ui->statusbar->showMessage("Not logged in");
     // ui->statusbar->addPermanentWidget(&ipAddressLabel);
     // MAYBE DELETE IPDADDRESSLABEL
 
     connect(this->ui->loginButton, &QPushButton::clicked, this, &MainWindow::beginLogin);
-    connect(this->ui->logoutButton, &QPushButton::clicked, this, [&]() {this->returnToLogin();}); //Lambda is required to use returnToLogin's default parameter
+    connect(this->ui->logoutButton, &QPushButton::clicked, this, [&](){emit logout();});
 }
 
 MainWindow::~MainWindow()
@@ -28,9 +28,10 @@ void MainWindow::beginLogin() {
     emit login(ui->usernameLineEdit->text(), ui->pwLineEdit->text());
 }
 
-void MainWindow::showMainPanel() {
+void MainWindow::updateGood(QString ip) {
     ui->stackedWidget->setCurrentIndex(1);
-    ui->statusSvgWidget->load(QByteArray::fromRawData(SvgIcons::checkmark, strlen(SvgIcons::checkmark)));
+    ui->statusSvgWidget->load(QString(":/assets/check.svg"));
+    ui->statusbar->showMessage(ip + " -> " + ui->usernameLineEdit->text() + ".f5.si");
 }
 
 void MainWindow::returnToLogin(QString errorText) {
@@ -39,4 +40,8 @@ void MainWindow::returnToLogin(QString errorText) {
     ui->statusbar->showMessage("Logged out");
     ui->loginFailLabel->setText(errorText);
     ui->stackedWidget->setCurrentIndex(0);
+}
+
+void MainWindow::closeEvent(QCloseEvent *event) { //override behavior of x button
+    hide();
 }
