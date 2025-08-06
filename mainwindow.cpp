@@ -9,8 +9,6 @@ MainWindow::MainWindow(QWidget *parent)
     ui->statusSvgWidget->renderer()->setAspectRatioMode(Qt::KeepAspectRatio);
 
     ui->statusbar->showMessage("Not logged in");
-    // ui->statusbar->addPermanentWidget(&ipAddressLabel);
-    // MAYBE DELETE IPDADDRESSLABEL
 
     connect(this->ui->loginButton, &QPushButton::clicked, this, &MainWindow::beginLogin);
     connect(this->ui->logoutButton, &QPushButton::clicked, this, [&](){emit logout();});
@@ -28,20 +26,38 @@ void MainWindow::beginLogin() {
     emit login(ui->usernameLineEdit->text(), ui->pwLineEdit->text());
 }
 
-void MainWindow::updateGood(QString ip) {
-    ui->stackedWidget->setCurrentIndex(1);
+void MainWindow::updateGood(QString ip, QString username) {
+    ui->statusLabel->setText("Status: OK");
     ui->statusSvgWidget->load(QString(":/assets/check.svg"));
-    ui->statusbar->showMessage(ip + " -> " + ui->usernameLineEdit->text() + ".f5.si");
+    ui->statusSvgWidget->show();
+    ui->stackedWidget->setCurrentIndex(1);
+    ui->statusbar->showMessage(ip + " -> " + username + ".f5.si");
+}
+
+void MainWindow::updateBad() {
+    if (ui->stackedWidget->currentIndex() == 0) { //Case: Login fail due to remote server
+        returnToLogin("Error contacting DDNS Now servers");
+        return;
+    }
+    ui->statusLabel->setText("Status: ERROR");
+    ui->statusSvgWidget->load(QString(":/assets/x.svg"));
+    ui->statusSvgWidget->show();
+    ui->stackedWidget->setCurrentIndex(1);
+    ui->statusbar->showMessage("Could not check for updates. The DDNS domain may not match your IP.");
 }
 
 void MainWindow::returnToLogin(QString errorText) {
     ui->loginButton->setEnabled(true);
     ui->loginButton->setText("Log In");
-    ui->statusbar->showMessage("Logged out");
+    ui->statusbar->showMessage("Not logged in");
     ui->loginFailLabel->setText(errorText);
+    ui->usernameLineEdit->clear();
+    ui->pwLineEdit->clear();
     ui->stackedWidget->setCurrentIndex(0);
+    ui->statusSvgWidget->hide();
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) { //override behavior of x button
     hide();
+    emit windowClosed();
 }

@@ -31,11 +31,13 @@ protected:
 
 signals:
     void login(QString username, QString password);
+    void windowClosed();
     void logout();
 
 public slots:
-    void updateGood(QString ip);
+    void updateGood(QString ip, QString username);
     void returnToLogin(QString errorText = "");
+    void updateBad();
 private slots:
     void beginLogin();
 };
