@@ -20,26 +20,29 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+    void showSysTrayButton();
 
 private:
     Ui::MainWindow *ui;
     QLabel ipAddressLabel;
     static const char *checkSvgIcon;
 
-protected:
-    void closeEvent(QCloseEvent *event) override;
+// protected:
+//     void closeEvent(QCloseEvent *event) override;
 
 signals:
-    void login(QString username, QString password);
+    void login(const QString &username, const QString &password);
     void windowClosed();
     void logout();
 
 public slots:
-    void updateGood(QString ip, QString username);
+    void updateGood(const QString &ip, const QString &username);
     void returnToLogin(QString errorText = "");
     void updateBad();
+    void showLoggingInStatus();
 private slots:
-    void beginLogin();
+    void loginButtonPressed();
+    void closeWithoutExitingApp();
 };
 
 #endif // MAINWINDOW_H

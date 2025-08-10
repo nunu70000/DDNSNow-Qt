@@ -13,21 +13,25 @@ int main(int argc, char *argv[])
     DDNSConfig::setNetworkAccessManager(new QNetworkAccessManager(&app));
     DDNSConfig config;
 
+    MainWindow window;
+
+    QObject::connect(&window, &MainWindow::login, &config, qOverload<const QString &, const QString &>(&DDNSConfig::login));
+    QObject::connect(&window, &MainWindow::logout, &config, [&](){config.logout();});
+    QObject::connect(&config, &DDNSConfig::loginStarted, &window, &MainWindow::showLoggingInStatus);
+    QObject::connect(&config, &DDNSConfig::loggedOut, &window, &MainWindow::returnToLogin);
+    QObject::connect(&config, &DDNSConfig::updateSuccess, &window, &MainWindow::updateGood);
+    QObject::connect(&config, &DDNSConfig::updateError, &window, &MainWindow::updateBad);
+
     QFile accountInfoFile("app.conf");
     config.setConfigFile(accountInfoFile);
     config.readConfigFromFile();
+    config.login();
 
-    MainWindow window;
-    QObject::connect(&window, &MainWindow::login, &config, &DDNSConfig::login);
-    QObject::connect(&window, &MainWindow::logout, &config, [&](){config.logout();});
-    QObject::connect(&config, &DDNSConfig::loggedOut, &window, &MainWindow::returnToLogin);
-    // QObject::connect(&config, &DDNSConfig::loggedIn, &window, &MainWindow::login);
-    QObject::connect(&config, &DDNSConfig::updateSuccess, &window, &MainWindow::updateGood);
-    QObject::connect(&config, &DDNSConfig::updateError, &window, &MainWindow::updateBad);
-    SysTrayIcon icon(app);
-    if (QSystemTrayIcon::isSystemTrayAvailable()) {
-        SysTrayIcon icon(app);
-        QObject::connect(&window, &MainWindow::windowClosed, &icon, &SysTrayIcon::showMinimizedMessage);
+    std::unique_ptr<SysTrayIcon> icon = QSystemTrayIcon::isSystemTrayAvailable() ? std::make_unique<SysTrayIcon>() : nullptr;
+    if (icon != nullptr) {
+        QObject::connect(&window, &MainWindow::windowClosed, icon.get(), &SysTrayIcon::showMinimizedMessage);
+        QObject::connect(icon.get(), &SysTrayIcon::showWindowButtonPressed, &window, &MainWindow::show);
+        window.showSysTrayButton();
     }
 
     window.show();
@@ -37,7 +41,5 @@ int main(int argc, char *argv[])
 /*
  * TODO:
  * Make macOS / Windows / Linux icon support maybe
- * Deal with closing to system tray
- * Make timeout (this seems to be working now :D)
- * Update UI when auto logging in
+ * Clean up code
  */

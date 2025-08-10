@@ -1,10 +1,12 @@
 #include "systrayicon.h"
 
-SysTrayIcon::SysTrayIcon(QApplication &app) : QSystemTrayIcon(&app) {
-    app.setQuitOnLastWindowClosed(false);
-    setIcon(QIcon(":/assets/icon-512.png"));
+SysTrayIcon::SysTrayIcon() : QSystemTrayIcon(QIcon(":/assets/icon-512.png"), qApp) {
+    QApplication *app = qobject_cast<QApplication *>(QCoreApplication::instance()); //can replace this with qApp macro
+    Q_ASSERT(app != nullptr);
+    // setParent(app);
+    // app->setQuitOnLastWindowClosed(false);
+    // setIcon(QIcon(":/assets/icon-512.png"));
 
-    fprintf(stderr, "WHAT");
     trayMenu.addAction("Show Window", this, &SysTrayIcon::showWindow);
     trayMenu.addAction("Exit", this, &QCoreApplication::quit);
     setContextMenu(&trayMenu);
@@ -13,9 +15,8 @@ SysTrayIcon::SysTrayIcon(QApplication &app) : QSystemTrayIcon(&app) {
 }
 
 void SysTrayIcon::showWindow() {
-    //At this time, there's only one top level window. If that changes, this may need to be updated.
-    QWindowList windowList = QGuiApplication::topLevelWindows();
-    for (QWindow *window: windowList) window->show();
+    qApp->setQuitOnLastWindowClosed(false);
+    emit showWindowButtonPressed();
 }
 
 void SysTrayIcon::showMinimizedMessage() {

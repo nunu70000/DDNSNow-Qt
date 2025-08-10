@@ -22,7 +22,6 @@ void DDNSConfig::extractFromDataStream(QDataStream &stream) {
     password.clear();
     stream >> username;
     stream >> password;
-    update();
 }
 
 void DDNSConfig::setConfigFile(QFile &file) {
@@ -44,11 +43,15 @@ void DDNSConfig::writeConfigToFile() {
     configFile->close();
 }
 
-void DDNSConfig::login(QString username, QString password) {
-    fprintf(stderr, "ENTERED LOGIN\n");
-    //Slot function to log-in using API
+void DDNSConfig::login(const QString &username, const QString &password) {
+    emit loginStarted();
     this->username = username;
     this->password = password;
+    update();
+}
+
+void DDNSConfig::login() {
+    emit loginStarted();
     update();
 }
 
@@ -57,7 +60,6 @@ void DDNSConfig::loginSuccess() {
     isLoggedIn = true;
     updateTimer.start();
     writeConfigToFile();
-    // emit loggedIn();
 }
 
 void DDNSConfig::logout(QString reason) {
@@ -67,6 +69,7 @@ void DDNSConfig::logout(QString reason) {
     username = "";
     password = "";
     updateTimer.stop();
+    configFile->remove();
     emit loggedOut(reason);
 }
 

@@ -33,18 +33,19 @@ private:
     void loginSuccess();
 
 public slots:
-    void login(QString username, QString password);
+    void login(const QString &username, const QString &password);
+    void login();
     void logout(QString reason = "");
 
 private slots:
     void handleResponse(QNetworkReply *reply);
 
 signals:
-    void updateSuccess(QString ip, QString username);
-    // void loggedIn();
-    void loginFail(QString reason);
-    void loggedOut(QString reason);
+    void updateSuccess(QString &ip, QString &username);
+    void loginFail(QString &reason);
+    void loggedOut(QString &reason);
     void updateError();
+    void loginStarted();
 };
 
 #endif // DDNSCONFIG_H

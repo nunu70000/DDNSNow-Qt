@@ -11,13 +11,15 @@ class SysTrayIcon : public QSystemTrayIcon
 {
     Q_OBJECT
 public:
-    SysTrayIcon(QApplication &app);
+    SysTrayIcon();
 public slots:
     void showMinimizedMessage();
 private:
     QMenu trayMenu;
 private slots:
     void showWindow();
+signals:
+    void showWindowButtonPressed();
 };
 
 #endif // SYSTRAYICON_H

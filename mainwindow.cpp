@@ -7,11 +7,13 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     ui->statusSvgWidget->renderer()->setAspectRatioMode(Qt::KeepAspectRatio);
-
     ui->statusbar->showMessage("Not logged in");
 
-    connect(this->ui->loginButton, &QPushButton::clicked, this, &MainWindow::beginLogin);
+    connect(this->ui->loginButton, &QPushButton::clicked, this, &MainWindow::loginButtonPressed);
     connect(this->ui->logoutButton, &QPushButton::clicked, this, [&](){emit logout();});
+    connect(this->ui->sendToSysTrayButton, &QPushButton::clicked, this, &MainWindow::closeWithoutExitingApp);
+
+    ui->sendToSysTrayButton->hide();
 }
 
 MainWindow::~MainWindow()
@@ -19,14 +21,17 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-void MainWindow::beginLogin() {
+void MainWindow::showLoggingInStatus() {
     ui->loginButton->setEnabled(false);
     ui->loginButton->setText("Logging In...");
+}
+
+void MainWindow::loginButtonPressed() {
     //Here, should check to see if entered text is valid
     emit login(ui->usernameLineEdit->text(), ui->pwLineEdit->text());
 }
 
-void MainWindow::updateGood(QString ip, QString username) {
+void MainWindow::updateGood(const QString &ip, const QString &username) {
     ui->statusLabel->setText("Status: OK");
     ui->statusSvgWidget->load(QString(":/assets/check.svg"));
     ui->statusSvgWidget->show();
@@ -57,7 +62,17 @@ void MainWindow::returnToLogin(QString errorText) {
     ui->statusSvgWidget->hide();
 }
 
-void MainWindow::closeEvent(QCloseEvent *event) { //override behavior of x button
+// void MainWindow::closeEvent(QCloseEvent *event) { //override behavior of x button
+//     hide();
+//     emit windowClosed();
+// }
+
+void MainWindow::showSysTrayButton() {
+    ui->sendToSysTrayButton->show();
+}
+
+void MainWindow::closeWithoutExitingApp() {
+    qApp->setQuitOnLastWindowClosed(false);
     hide();
     emit windowClosed();
 }
