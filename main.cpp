@@ -31,6 +31,7 @@ int main(int argc, char *argv[])
     if (icon != nullptr) {
         QObject::connect(&window, &MainWindow::windowClosed, icon.get(), &SysTrayIcon::showMinimizedMessage);
         QObject::connect(icon.get(), &SysTrayIcon::showWindowButtonPressed, &window, &MainWindow::show);
+        QObject::connect(icon.get(), &SysTrayIcon::showWindowButtonPressed, &app, [](){qApp->setQuitOnLastWindowClosed(true);}); //Undoes the "send to systray" button's effect so hitting the X closes the app.
         window.showSysTrayButton();
     }
 

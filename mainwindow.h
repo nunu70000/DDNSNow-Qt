@@ -27,8 +27,6 @@ private:
     QLabel ipAddressLabel;
     static const char *checkSvgIcon;
 
-// protected:
-//     void closeEvent(QCloseEvent *event) override;
 
 signals:
     void login(const QString &username, const QString &password);

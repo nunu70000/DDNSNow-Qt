@@ -62,11 +62,6 @@ void MainWindow::returnToLogin(QString errorText) {
     ui->statusSvgWidget->hide();
 }
 
-// void MainWindow::closeEvent(QCloseEvent *event) { //override behavior of x button
-//     hide();
-//     emit windowClosed();
-// }
-
 void MainWindow::showSysTrayButton() {
     ui->sendToSysTrayButton->show();
 }

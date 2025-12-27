@@ -1,12 +1,6 @@
 #include "systrayicon.h"
 
 SysTrayIcon::SysTrayIcon() : QSystemTrayIcon(QIcon(":/assets/icon-512.png"), qApp) {
-    QApplication *app = qobject_cast<QApplication *>(QCoreApplication::instance()); //can replace this with qApp macro
-    Q_ASSERT(app != nullptr);
-    // setParent(app);
-    // app->setQuitOnLastWindowClosed(false);
-    // setIcon(QIcon(":/assets/icon-512.png"));
-
     trayMenu.addAction("Show Window", this, &SysTrayIcon::showWindow);
     trayMenu.addAction("Exit", this, &QCoreApplication::quit);
     setContextMenu(&trayMenu);
@@ -15,7 +9,6 @@ SysTrayIcon::SysTrayIcon() : QSystemTrayIcon(QIcon(":/assets/icon-512.png"), qAp
 }
 
 void SysTrayIcon::showWindow() {
-    qApp->setQuitOnLastWindowClosed(false);
     emit showWindowButtonPressed();
 }
 

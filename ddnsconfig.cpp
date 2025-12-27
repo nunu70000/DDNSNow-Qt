@@ -74,7 +74,6 @@ void DDNSConfig::logout(QString reason) {
 }
 
 void DDNSConfig::update() {
-    std::fprintf(stderr, "ENTERING UPDATER\n");
     QString url = "https://f5.si/update.php?domain=" + username + "&password=" + password + "&format=json";
     QNetworkRequest request((QUrl(url)));
     request.setTransferTimeout(1000 * 10); //10 second timeout
@@ -97,22 +96,12 @@ void DDNSConfig::handleResponse(QNetworkReply *reply) {
     }
     QJsonObject response = responseDoc.object();
 
-    //At this time, we do not discriminate on the errors (other than auth)
+    //At this time, we do not differentiate between the errors the errors (other than auth)
 
     QString currentIP = response["remote_ip"].toString();
 
-    // if (updateTimer.isActive())
-    // {
-    //     emit updateError();
-    //     return;
-    // }
-    // //TEST
     { /* Log In Check */
         QString errorCode = response["errorcode"].toString();
-        // if (errorCode.isNull()) {
-        //     emit updateError();
-        //     return;
-        // }
         if (errorCode == "100") {
             logout("Incorrect password or API Key");
             return;
