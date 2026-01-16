@@ -10,7 +10,8 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     app.setWindowIcon(QIcon(":/assets/icon-512.png"));
 
-    DDNSConfig::setNetworkAccessManager(new QNetworkAccessManager(&app));
+    QNetworkAccessManager networkAccessManager = QNetworkAccessManager(&app);
+    DDNSConfig::setNetworkAccessManager(&networkAccessManager);
     DDNSConfig config;
 
     MainWindow window;
@@ -24,7 +25,9 @@ int main(int argc, char *argv[])
 
     QFile accountInfoFile("app.conf");
     config.setConfigFile(accountInfoFile);
-    if (config.readConfigFromFile()) config.login();
+    if (config.readConfigFromFile()) {
+        config.login();
+    }
 
     std::unique_ptr<SysTrayIcon> icon = QSystemTrayIcon::isSystemTrayAvailable() ? std::make_unique<SysTrayIcon>() : nullptr;
     if (icon != nullptr) {
@@ -37,9 +40,3 @@ int main(int argc, char *argv[])
     window.show();
     return app.exec();
 }
-
-/*
- * TODO:
- * Make macOS / Windows / Linux icon support maybe
- * Clean up code
- */

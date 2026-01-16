@@ -27,7 +27,6 @@ void MainWindow::showLoggingInStatus() {
 }
 
 void MainWindow::loginButtonPressed() {
-    //Here, should check to see if entered text is valid
     emit login(ui->usernameLineEdit->text(), ui->pwLineEdit->text());
 }
 

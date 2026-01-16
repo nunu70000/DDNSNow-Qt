@@ -1,4 +1,6 @@
 #include "ddnsconfig.h"
+#include <iostream>
+//This manager must be initialized before object creation and cannot be changed once set
 QNetworkAccessManager *DDNSConfig::manager = nullptr;
 
 DDNSConfig::DDNSConfig() {
@@ -9,7 +11,9 @@ DDNSConfig::DDNSConfig() {
 }
 
 void DDNSConfig::setNetworkAccessManager(QNetworkAccessManager *manager) {
-    DDNSConfig::manager = manager;
+    if (DDNSConfig::manager == nullptr) {
+        DDNSConfig::manager = manager;
+    }
 }
 
 void DDNSConfig::insertToDataStream(QDataStream &stream) {
@@ -65,8 +69,7 @@ void DDNSConfig::loginSuccess() {
 
 void DDNSConfig::logout(QString reason) {
     isLoggedIn = false;
-    fprintf(stderr, "LOGOUT RECV\n");
-    fflush(stderr);
+    std::cerr << "Logging out\n";
     username = "";
     password = "";
     updateTimer.stop();
@@ -83,10 +86,9 @@ void DDNSConfig::update() {
 
 void DDNSConfig::handleResponse(QNetworkReply *reply) {
     if (reply->error() != QNetworkReply::NoError) {
-        std::fprintf(stderr, "ERROR\n");
+        std::cerr << "NetworkReply Error\n";
         emit updateError();
         reply->deleteLater();
-        return;
     }
 
     QJsonDocument responseDoc = QJsonDocument::fromJson(reply->readAll());
@@ -116,8 +118,8 @@ void DDNSConfig::handleResponse(QNetworkReply *reply) {
 
     if (response["result"].toString() == "OK") emit updateSuccess(currentIP, username);
     else emit updateError();
+    std::cerr << "Error updating IP";
 
-    std::fflush(stderr);
     reply->deleteLater();
 }
 
