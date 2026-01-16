@@ -24,8 +24,7 @@ int main(int argc, char *argv[])
 
     QFile accountInfoFile("app.conf");
     config.setConfigFile(accountInfoFile);
-    config.readConfigFromFile();
-    config.login();
+    if (config.readConfigFromFile()) config.login();
 
     std::unique_ptr<SysTrayIcon> icon = QSystemTrayIcon::isSystemTrayAvailable() ? std::make_unique<SysTrayIcon>() : nullptr;
     if (icon != nullptr) {

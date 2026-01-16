@@ -14,7 +14,7 @@ class DDNSConfig : public QObject
 public:
     DDNSConfig();
     QString getCurrentIP();
-    void readConfigFromFile();
+    bool readConfigFromFile();
     void writeConfigToFile();
     void update();
     static void setNetworkAccessManager(QNetworkAccessManager *manager);

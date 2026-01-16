@@ -28,11 +28,12 @@ void DDNSConfig::setConfigFile(QFile &file) {
     configFile = &file;
 }
 
-void DDNSConfig::readConfigFromFile() {
-    if (!configFile->open(QIODeviceBase::ReadOnly)) return;
+bool DDNSConfig::readConfigFromFile() {
+    if (!configFile->open(QIODeviceBase::ReadOnly)) return false;
     QDataStream ds(configFile);
     extractFromDataStream(ds);
     configFile->close();
+    return !(username.isEmpty() || password.isEmpty());
 }
 
 void DDNSConfig::writeConfigToFile() {
